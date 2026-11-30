@@ -9,6 +9,7 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Put,
   Query,
   SerializeOptions,
   Session,
@@ -34,8 +35,30 @@ export class ListingsController {
   @UseInterceptors(ClassSerializerInterceptor)
   @SerializeOptions({ type: ListingResponse })
   @Post()
-  createListing(@Body() body: CreateListingDto): Promise<ListingResponse> {
+  createListing(
+    @Body() body: CreateListingDto, // TODO: take user from req
+  ): Promise<Omit<ListingResponse, 'assets'>> {
     return this.listingsService.createListing(body);
+  }
+
+  @Post(':listingId/assets/upload')
+  createListingAssetUpload(
+    @Param('listingId') listingId: string,
+    @Body() body: { contentType: string; size: number },
+  ) {
+    return this.listingsService.createImageUpload(
+      listingId,
+      body.contentType,
+      body.size,
+    );
+  }
+
+  @Put(':listingId/assets')
+  completeListingAssetUpload(
+    @Param('listingId') listingId: string,
+    @Body('key') key: string,
+  ) {
+    return this.listingsService.completeImageUpload(listingId, key);
   }
 
   @IsPublic()
@@ -46,7 +69,7 @@ export class ListingsController {
     @Query('limit', new DefaultValuePipe(20), ParseIntPipe) limit: number,
     @Query('offset', new DefaultValuePipe(0), ParseIntPipe) offset: number,
   ) {
-    return this.listingsService.getAllListings({
+    return this.listingsService.findAllListingsWithAssets({
       pagination: { limit, offset },
     });
   }
@@ -60,7 +83,7 @@ export class ListingsController {
     @Session() session: Record<string, any>,
   ): Promise<ListingResponse | null> {
     session.visits = session.visits ? session.visits + 1 : 1; // for the demo:session
-    return this.listingsService.findListingById(listingId);
+    return this.listingsService.findListingByIdWithAssets(listingId);
   }
 
   @UseInterceptors(ClassSerializerInterceptor)

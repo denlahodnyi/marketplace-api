@@ -124,9 +124,20 @@ RATE_LIMIT_LIMIT=100
 Local development:
 
 ```sh
-# install dependencies
+# 1. Install dependencies
 pnpm i
-# run dev server
+# 2. Prepare .env (see .env.example)
+# 3. Start Garage – S3-compatible storage for files uploading. For single bucket compose.yaml already allows creating default bucket, otherwise comment garage.environment and garage.command and run scripts/garage-init.sh after started Garage service – it will automatically setup Garage and add AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY to the .env
+docker compose up -d garage
+# Admin UI is at http://127.0.0.1:20403
+# (optional) Run Nginx to simulate CDN – all file urls will point to CDN, otherwise pre-signed URLs are used
+# docker compose up -d cdn
+# Allow anonymous access to the bucket
+# docker compose exec -T garage /garage bucket website --allow <bucket>
+# 4. Prepare PostgreSQL, Redis, RabbitMQ either locally (make sure that correct hosts and ports are defined in .env), or bootstrap them via Docker
+# docker compose up -d db redis redis-jobs rabbit
+# 5. Run migrations (see "Migrations and seeding")
+# 6. Run dev server
 pnpm start:dev
 ```
 
@@ -135,6 +146,7 @@ pnpm start:dev
 Startup all services (server listens at port `3000`):
 
 ```sh
+# Garage may require separate bootstrap with initialization step (see "How to start" above)
 docker compose up -d
 # Watch mode
 docker compose up -d --watch
@@ -290,7 +302,7 @@ docker compose --profile pact down -v
 
 ## Auth
 
-| Змінна                 | Що це                                                  | Джерело | Формат                 |
+| Variable               | Purpose                                                | Source  | Format                 |
 | ---------------------- | ------------------------------------------------------ | ------- | ---------------------- |
 | `JWT_KID`              | active verification key id                             | storage | string (`k1`, `k2`, …) |
 | `JWT_PRIVATE_KEY`      | private key                                            | storage | base64 from SPKI PEM   |

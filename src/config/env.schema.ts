@@ -31,6 +31,12 @@ export const envSchema = z.object({
   REFRESH_TOKEN_PEPPER: z.base64(),
   JWT_TTL_SEC: z.coerce.number().min(1),
   REFRESH_TOKEN_TTL_SEC: z.coerce.number().min(1),
+  AWS_REGION: z.string().min(1),
+  AWS_ACCESS_KEY_ID: z.string().min(1),
+  AWS_SECRET_ACCESS_KEY: z.string().min(1),
+  S3_ENDPOINT: z.url().optional(),
+  S3_PRIVATE_BUCKET: z.string().min(1),
+  CDN_URL: z.url().optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;
