@@ -13,6 +13,7 @@ import { Category } from './entities/category.entity.js';
 import { Chat } from './entities/chat.entity.js';
 import { DeniedTokens } from './entities/denied-tokens.entity.js';
 import { FavouriteListing } from './entities/favourite-listing.entity.js';
+import { ListingAsset } from './entities/listing-asset.entity.js';
 import { Listing } from './entities/listing.entity.js';
 import { ListingAdminReview } from './entities/listingAdminReview.entity.js';
 import { ChatMessage } from './entities/message.entity.js';
@@ -63,6 +64,7 @@ const dataSourceOptions = {
     ProcessedMessages,
     RefreshToken,
     DeniedTokens,
+    ListingAsset,
   ],
   namingStrategy: typeOrmNamingStrategy,
 } satisfies DataSourceOptions;
