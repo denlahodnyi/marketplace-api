@@ -16,6 +16,8 @@ services:
         condition: service_healthy
       redis-jobs:
         condition: service_healthy
+      garage:
+        condition: service_healthy
 
   db:
     container_name: marketplace_db
@@ -87,9 +89,9 @@ services:
       - 20120:6379
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
-      interval: 2s
-      timeout: 3s
-      retries: 30
+      interval: 15s
+      timeout: 5s
+      retries: 10
 
   # sessions + ratelimit + bullmq
   redis-jobs:
@@ -107,9 +109,9 @@ services:
       - 20121:6379
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
-      interval: 2s
-      timeout: 3s
-      retries: 30
+      interval: 15s
+      timeout: 5s
+      retries: 10
 
   restore:
     container_name: marketplace_restore
@@ -199,6 +201,30 @@ services:
       start_period: 30s
       timeout: 10s
       retries: 3
+
+  # S3 sim
+  garage:
+    image: dxflrs/garage:v2.6.0
+    container_name: marketplace_garage
+    volumes:
+      - ./infra/garage/garage.toml:/etc/garage.toml:ro
+      - ./infra/garage/init.sh:/garage_init.sh
+    ports:
+      - 20400:3900 # S3 API
+      - 20401:3901
+      - 20402:3902 # For anonymous reading
+      - 20403:3903 # Admin GUI
+    # Uncomment to initiate with single default bucket; for multiple use dedicated script
+    environment:
+      - GARAGE_DEFAULT_ACCESS_KEY=${AWS_ACCESS_KEY_ID}
+      - GARAGE_DEFAULT_SECRET_KEY=${AWS_SECRET_ACCESS_KEY}
+      - GARAGE_DEFAULT_BUCKET=${S3_PRIVATE_BUCKET}
+    command: /garage server --single-node --default-bucket
+    healthcheck:
+      test: ["CMD", "/garage", "status"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
 
 volumes:
   marketplace_db:

@@ -11,6 +11,7 @@ import {
   MinLength,
 } from 'class-validator';
 
+import type { ListingAsset } from '../entities/listing-asset.entity.js';
 import type { Listing } from '../entities/listing.entity.js';
 
 export class CreateListingDto {
@@ -67,6 +68,12 @@ export class ListingResponse {
   itemCondition: string;
   createdAt: string;
   deletedAt: string | null;
+  assets: {
+    url: string;
+    key: string;
+    contentType: string;
+    uploadStatus: ListingAsset['uploadStatus'];
+  }[];
 
   @Exclude()
   searchVector: string;

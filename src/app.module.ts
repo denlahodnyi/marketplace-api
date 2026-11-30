@@ -11,6 +11,7 @@ import { CacheModule } from '@nestjs/cache-manager';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
+import { S3Disk, StorageModule } from '@nestjs/storage';
 import { ThrottlerGuard, ThrottlerModule, seconds } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { createNodeRedisClient } from 'bullmq';
@@ -101,6 +102,31 @@ import { UserModule } from './user/user.module.js';
     }),
     BullModule.registerQueue({
       name: 'demo',
+    }),
+    StorageModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: async (configService: ConfigService<Env, true>) => {
+        return {
+          default: 'private',
+          disks: {
+            private: new S3Disk({
+              region: configService.get('AWS_REGION', { infer: true }),
+              endpoint: configService.get('S3_ENDPOINT', { infer: true }),
+              bucket: configService.get('S3_PRIVATE_BUCKET', { infer: true }),
+              publicUrl: configService.get('CDN_URL', { infer: true }),
+              forcePathStyle: true,
+              credentials: {
+                accessKeyId: configService.get('AWS_ACCESS_KEY_ID', {
+                  infer: true,
+                }),
+                secretAccessKey: configService.get('AWS_SECRET_ACCESS_KEY', {
+                  infer: true,
+                }),
+              },
+            }),
+          },
+        };
+      },
     }),
     ListingsModule,
     AdminModule,

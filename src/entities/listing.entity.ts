@@ -10,6 +10,7 @@ import {
   OneToMany,
 } from 'typeorm';
 
+import type { ListingAsset } from './listing-asset.entity.js';
 import type { ListingAdminReview } from './listingAdminReview.entity.js';
 import type { Offer } from './offer.entity.js';
 
@@ -25,6 +26,9 @@ import { User } from './user.entity.js';
 @Check(`"quantity" >= 0`)
 @Check(`"status" IN ('on_review', 'declined', 'active', 'inactive')`)
 export class Listing extends primaryAsUuidEntityFactory('listingId') {
+  @OneToMany('ListingAsset', (a: ListingAsset) => a.listing)
+  assets: ListingAsset[];
+
   @OneToMany('Offer', (offer: Offer) => offer.listing)
   offers: Offer[];
 

@@ -43,3 +43,25 @@ services:
         - path: .env
           include: .env
           action: restart
+
+  cdn:
+    image: nginx:1.31.10-alpine
+    container_name: marketplace_cdn
+    depends_on:
+      garage:
+        condition: service_healthy
+    volumes:
+      - ./src/demo/files-upload/nginx.conf:/etc/nginx/nginx.conf:ro
+    tmpfs:
+      - /var/cache/nginx
+    ports:
+      - "20420:20420"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "wget -q -O /dev/null http://127.0.0.1:22420/healthz || exit 1",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 10
