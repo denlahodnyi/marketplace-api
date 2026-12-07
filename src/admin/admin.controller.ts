@@ -25,7 +25,7 @@ export class AdminController {
   @UseInterceptors(ClassSerializerInterceptor)
   @SerializeOptions({ type: ListingResponse })
   @Get('moderation/listings')
-  viewOnReviewListings(): Promise<ListingResponse[]> {
+  viewOnReviewListings(): Promise<Omit<ListingResponse, 'assets'>[]> {
     return this.listingService.getOnReviewListings();
   }
 

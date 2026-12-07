@@ -351,7 +351,7 @@ await dataSource.manager.transaction(async (em) => {
       ];
     prepOrderListings.push(listing);
     let buyer = customers[(i * 17 + 3) % customers.length];
-    if (buyer.userId === listing.user.userId) {
+    if (buyer?.userId === listing.userId) {
       buyer = customers[(i * 17 + 4) % customers.length];
     }
     // const amount = Math.max(
@@ -370,8 +370,8 @@ await dataSource.manager.transaction(async (em) => {
           ? 'cancelled'
           : 'pending';
     const order = new Order();
-    order.buyer = buyer;
-    order.seller = listing.user;
+    order.buyerId = buyer.userId;
+    order.sellerId = listing.userId;
     order.status = status;
     order.subTotal = listing.price;
     order.total = listing.price;

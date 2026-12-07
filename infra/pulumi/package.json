@@ -1,0 +1,16 @@
+{
+  "name": "marketplace",
+  "main": "index.ts",
+  "devDependencies": {
+    "@types/node": "^18",
+    "typescript": "^5.0.0"
+  },
+  "dependencies": {
+    "@dotenvx/dotenvx": "^2.38.2",
+    "@pulumi/kubernetes": "^4.0.0",
+    "@pulumi/pulumi": "^3.113.0"
+  },
+  "scripts": {
+    "setup-config:dev": "dotenvx run -f ../../.env --quiet -- sh ./set-pulumi-config.sh"
+  }
+}

@@ -244,6 +244,65 @@ Statement modes. Session mode is almost the same as no pooling, while Statement 
 is too strict. Caveats: session-wide features are not available (e.g., advisory
 lock, `SET`, `RESET`, `LISTEN`, `NOTIFY`, etc).
 
+## Kubernetes
+
+Prerequisites:
+
+- Install Kind – k8s cluster; my version: 0.33.0
+- Install Pulumi – IaC; my version v3.279.0
+
+How to start:
+
+```sh
+# 0. Prepare image with Nest.js app
+pnpm image:build
+
+# 1. Create cluster and add image
+pnpm cluster:up
+# Check: kubectl config get-contexts
+# (optionally) Set kubectl context: kubectl cluster-info --context kind-marketplace-kind
+
+# 2. Set local backend for the Pulumi
+cd infra/pulumi
+pulumi login file://./
+
+# 3. Install deps (skip if they are already installed)
+pulumi install
+
+# 4. Init stack
+pulumi stack init
+
+# 5. Set configuration and secrets. Values are taken from the .env
+pnpm setup-config:dev
+
+# 6. Check applicable changes
+pulumi preview
+
+# 7. Apply
+pulumi up --yes
+
+# If everything is ok, the app is ready at http://127.0.0.1:4000 (port is defined in k8s/kind-config.yml)
+
+# Check Pods status
+kubectl get pods -n marketplace
+# Check Pod logs in case of errors
+kubectl logs -n marketplace <pod_name>
+```
+
+Clean up:
+
+```sh
+cd infra/pulumi
+# Destroy all existing resources in the stack, but not the stack itself
+pulumi destroy
+# Delete stack
+pulumi stack rm <stack_name>
+
+cd ../../
+# Delete cluster
+pnpm cluster:down
+```
+
 ## Tests
 
 ```sh
