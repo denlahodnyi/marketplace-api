@@ -3,6 +3,8 @@ dist
 secrets/*
 backups
 pacts
+infra/pulumi/.pulumi
 *.tsbuildinfo
 .DS_Store
 .env
+.trivy

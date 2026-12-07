@@ -5,11 +5,13 @@ db
 backups
 infra
 pacts
+k8s
 
 .vscode
 .env
 .git
 .gitignore
+.trivy
 tsconfig.build.tsbuildinfo
 *.dockerignore
 Dockerfile*
